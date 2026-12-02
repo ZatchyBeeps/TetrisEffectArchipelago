@@ -105,7 +105,7 @@ end
 
 function PrintToGame(message)
     modHelper = FindFirstOf("ModActor_C")
-    if modHelper:IsValid() then
+    if modHelper ~= nil and modHelper:IsValid() then
         modHelper.StatusBoxText:PrintMessage(message)
     end
 end
@@ -113,7 +113,7 @@ end
 function PrintToAll(message)
     if message == nil or message == "" then return end
     modHelper = FindFirstOf("ModActor_C")
-    if modHelper:IsValid() then
+    if modHelper ~= nil and modHelper:IsValid() then
         modHelper.StatusBoxText:PrintMessage(message)
     end
     print(message .. "\n")
@@ -451,7 +451,7 @@ GameResultType = {
     [9] = "Countdown",
     [10] = "Combo",
     [11] = "All Clear",
-    [13] = "Adventorous", -- Mystery
+    [13] = "Adventurous", -- Mystery
     [18] = "Pause Mode", --Unknown
     [12] = "Target",
     [14] = "Purify",
