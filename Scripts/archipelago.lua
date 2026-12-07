@@ -253,8 +253,12 @@ end
 -- Sends a deathlink to the multiworld from this player
 function APSendDeathLink()
     if ap ~= nil and isDeathLink then
-        --PrintToAll("You topped out! Sending death link...")
-        ap:Bounce({ cause = "", source = slot, time = os.time(os.date("!*t")) }, nil, nil, {"DeathLink"})
+        PrettyPrint("[Deathlink] Player topped out, releasing the hounds")
+        ap:Bounce({ cause = ap:get_slot() .. " stacked too high.", source = slot, time = os.time(os.date("!*t")) }, nil, nil, {"DeathLink"})
+        isDeathLink = false
+        ExecuteWithDelay(200, function ()
+            isDeathLink = true
+        end)
     end
 end
 
