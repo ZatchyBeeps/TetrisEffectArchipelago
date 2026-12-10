@@ -154,6 +154,7 @@ end
 function JsonPrint(data)
     local ResultingMessage = ""
     local ResPlainMessage = ""
+    local WasPlayerMentioned = false
     for key, data_entry in pairs(data) do
         local StringPart = nil
         local player_num = nil
@@ -193,6 +194,7 @@ function JsonPrint(data)
             local player_n = ap:get_player_alias(tonumber(StringPart))
             ResPlainMessage = ResPlainMessage .. player_n
             StringPart = "<player>" .. player_n .. "</>"
+            WasPlayerMentioned = player_n == ap:get_slot()
         else
             ResPlainMessage = ResPlainMessage .. StringPart
         end
@@ -201,6 +203,7 @@ function JsonPrint(data)
         ResultingMessage = ResultingMessage .. StringPart
     end
     PrettyPrint(ResPlainMessage)
+    if (not WasPlayerMentioned and not message_handling_all) then return end
     PrintToGame(ResultingMessage)
 end
 -- ======================

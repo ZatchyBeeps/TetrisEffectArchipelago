@@ -11,6 +11,8 @@ local modVersion = { 0, 0, 1 }
 local items_handling = APCli.Permission.AUTO_ENABLED
 local message_format = APCli.RenderFormat.ANSI
 
+message_handling_all = true
+
 
 ap = nil ---@type APClient Current Archipelago instance
 GameOptions = nil ---@type table Complete list of game options obatined from the multiworld

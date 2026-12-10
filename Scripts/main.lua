@@ -357,6 +357,15 @@ function HookFunctions()
             function(self)
                 disconnect()
             end)
+
+        RegisterHook("/Game/Mods/TetrisEffectArchipelago/ConectionHelper.ConectionHelper_C:ReceiveMessageChange", function (self, IncludeAll)
+            message_handling_all = IncludeAll:get()
+            if IncludeAll:get() then
+                StylePrintToAll("Displaying all messages and items sent from everyone.", MessageStyle.info)
+            else
+                StylePrintToAll("Displaying only messages and items sent for the player", MessageStyle.info)
+            end
+        end)
     end)
 
     Ready = true
@@ -389,7 +398,8 @@ end)
 
 
 RegisterKeyBind(Key.F8, function() -- Debug
-    HookFunctions()
+    --For testing only (mod reinstall)
+    --HookFunctions()
 end)
 
 RegisterKeyBind(Key.F9, function() -- Debug
