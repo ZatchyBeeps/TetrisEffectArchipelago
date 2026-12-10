@@ -398,6 +398,11 @@ end)
 
 
 RegisterKeyBind(Key.F8, function() -- Debug
+    ---@type AModActor_C
+    modHelper = FindFirstOf("ModActor_C")
+    if modHelper ~= nil and modHelper:IsValid() then
+        modHelper.StatusBoxText:ClearBox()
+    end
     --For testing only (mod reinstall)
     --HookFunctions()
 end)
