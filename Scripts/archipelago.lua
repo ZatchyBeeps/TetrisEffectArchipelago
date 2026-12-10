@@ -784,10 +784,22 @@ function GameGoal()
 end
 
 function RequestDataReset()
-    StylePrintToAll("Datapackage changed while connecting. The mod will reconnect to ensure data consistency.", MessageStyle.warning)
-    disconnect()
+    StylePrintToAll("Datapackage is being loaded, please wait until it's done. When ready, you'll be reconnected to the server. This might take a moment depending on the amount of players.", MessageStyle.warning)
+    StylePrintToAll("If loading seems to have gotten stuck you can disconnect and reconnect to skip it's loading, but certain item names might not show up in the log.", MessageStyle.default)
     IsFirstConnection = true
-    ExecuteWithDelay(2000, function ()
-        connectToAp(full_server, slot, password)
+    LoopAsync(300, function ()
+        if ap:is_data_package_valid() or ap == nil then
+            StylePrintToAll("Datapackage load completed.", MessageStyle.info)
+            if ap ~= nil then
+                checkedLocations = {}
+                UnlockedZenLevels = {}
+                UnlockedEffectLevels = {}
+                UnlockedGroups = {}
+                item_list = {}
+                ap:reset()
+            end
+            return true
+        end
+        return false
     end)
 end

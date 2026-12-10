@@ -370,10 +370,7 @@ end
 -- Used for general testing
 RegisterKeyBind(Key.F7, function()
 	debug_GiveAll()
-    ---@type ATPPuzzleManager_C
-    local PManager = FindFirstOf("TPPuzzleManager_C")
-    if PManager == nil or not PManager:IsValid() then return end
-    PManager:ZenLevelUp()
+    print(tostring(ap:is_data_package_valid()))
 end)
 
 
