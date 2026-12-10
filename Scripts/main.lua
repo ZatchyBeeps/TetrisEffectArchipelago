@@ -432,7 +432,11 @@ RegisterInitGameStatePostHook(function(Context)
         end)
     elseif Ready and not firstRun then
         ExecuteWithDelay(2500, function()
-            FindFirstOf("ModActor_C"):RestoreTextClient()
+            modHelper = FindFirstOf("ModActor_C")
+            if modHelper:IsValid() then
+                modHelper:RestoreTextClient()
+            end
+            
         end)
     else
         firstRun = false

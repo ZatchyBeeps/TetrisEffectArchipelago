@@ -106,7 +106,9 @@ end
 function PrintToGame(message)
     modHelper = FindFirstOf("ModActor_C")
     if modHelper ~= nil and modHelper:IsValid() then
-        modHelper.StatusBoxText:PrintMessage(message)
+        if modHelper.StatusBoxText ~= nil and modHelper.StatusBoxText:IsValid() then
+            modHelper.StatusBoxText:PrintMessage(message)
+        end
     end
 end
 
@@ -114,7 +116,9 @@ function PrintToAll(message)
     if message == nil or message == "" then return end
     modHelper = FindFirstOf("ModActor_C")
     if modHelper ~= nil and modHelper:IsValid() then
-        modHelper.StatusBoxText:PrintMessage(message)
+        if modHelper.StatusBoxText ~= nil and modHelper.StatusBoxText:IsValid() then
+            modHelper.StatusBoxText:PrintMessage(message)
+        end
     end
     print(message .. "\n")
 end
