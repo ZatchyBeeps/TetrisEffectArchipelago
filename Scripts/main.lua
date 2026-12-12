@@ -383,10 +383,9 @@ end
 
 -- Used for general testing
 RegisterKeyBind(Key.F7, function()
-	debug_GiveAll()
-    thing = {}
-    GetPuzzleManager():AddSpecialMino(2, 5, FName("Mino"), thing)
-    print(tostring(RetrieveReturnValue(thing)))
+    --thing = {}
+    --GetPuzzleManager():AddSpecialMino(2, 5, FName("Mino"), thing)
+    --print(tostring(RetrieveReturnValue(thing)))
     --GetPuzzleManager():PluckField(thing)
 end)
 
