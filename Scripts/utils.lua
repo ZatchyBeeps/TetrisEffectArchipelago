@@ -267,7 +267,7 @@ end
 TrapList = {
     ["Lines Trap"] = function()
         ExecuteWithDelay(100, function ()
-            local PManager = FindFirstOf("TPPuzzleManager_C")
+            local PManager = GetPuzzleManager()
             if PManager == nil or not PManager:IsValid() then return end
             local RepeatFor = math.random(1, 5)
             for i = 1, RepeatFor, 1 do
@@ -371,7 +371,13 @@ TrapList = {
             StylePrintToAll("The Ghost Piece Trap has expired...", MessageStyle.info)
             TrapActive = false
         end)
-    end
+    end,
+        ["Flip Trap"] = function ()
+        local PMan = GetPuzzleManager()
+        if PMan == nil or not PMan:IsValid() then return end
+        PMan:InvertFieldH()
+        TrapActive = false
+        end
 }
 
 function PerformTrap()
@@ -504,5 +510,6 @@ DisplayTrapNames = {
     ["Hold Trap"] = "No Hold",
     ["Queue Trap"] = "No Next",
     ["Speed Trap"] = "Fast",
-    ["Ghost Piece Trap"] = "Hide Ghost"
+    ["Ghost Piece Trap"] = "Hide Ghost",
+    ["Flip Trap"] = "Flip Board"
 }
