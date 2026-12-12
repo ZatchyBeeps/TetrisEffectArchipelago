@@ -269,9 +269,10 @@ TrapList = {
         ExecuteWithDelay(100, function ()
             local PManager = GetPuzzleManager()
             if PManager == nil or not PManager:IsValid() then return end
-            local RepeatFor = math.random(1, 5)
+            local RepeatFor = math.random(1, 6)
+            local HolePlacement = math.random(0, 9)
             for i = 1, RepeatFor, 1 do
-                PManager:AddGarbageLine({})
+                PManager:AddGarbageLine({HolePlacement})
             end
             TrapActive = false
         end)
@@ -387,7 +388,7 @@ function PerformTrap()
             local PManager = FindFirstOf("TPPuzzleManager_C")
             if PManager == nil or not PManager:IsValid() then return end
             for i = 1, 6, 1 do
-                PManager:AddGarbageLine({})
+                PManager:AddGarbageLine({math.random(0, 9)})
             end
         end)
     end

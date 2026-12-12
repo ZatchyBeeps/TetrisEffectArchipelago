@@ -749,7 +749,7 @@ function DeathLinkPlayer()
             local PManager = FindFirstOf("TPPuzzleManager_C")
             if PManager == nil or not PManager:IsValid() then return end
             for i = 1, 10, 1 do
-                PManager:AddGarbageLine({})
+                PManager:AddGarbageLine({math.random(0, 9)})
             end
         end)
     elseif DeathLinkType == 2 then
