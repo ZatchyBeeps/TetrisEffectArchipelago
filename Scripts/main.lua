@@ -23,6 +23,7 @@ local OnEffectMode = false
 local ShouldRecheckZone = true
 local GameOveredByBlockage = false
 local PlayedLevels = {}
+local lastdiftext = ""
 
 
 function HookFunctions()
@@ -74,20 +75,24 @@ function HookFunctions()
                 ---@type AZenStoryBaseManager_C
                 local ZenStoryManager = FindFirstOf("ZenStoryBaseManager_C")
                 if not ZenStoryManager:IsValid() then
-                    PrettyPrint(
-                    "Failed to get manager, unobtained levels cannot be locked. Please report this error (ZenManager was not present)")
+                    StylePrintToAll(
+                    "Failed to get manager, obtained levels cannot be unlocked. Please report this error (ZenManager was not present)", MessageStyle.error)
                     return
                 end
                 local AreaList = ZenStoryManager.ZenStoryAreaList
                 if not AreaList:IsValid() then
-                    PrintToAll(
-                    "Failed to get area list. Unobtained levels cannot be locked. Please report this error (AreaList returned not valid)")
+                    StylePrintToAll(
+                    "Failed to get area list. Obtained levels cannot be unlocked. Please report this error (AreaList returned not valid)", MessageStyle.error)
                     return
                 end
                 local LastLevelUnlocked = 0
                 local stageLevels = 0
 				local difname = string.format("%s (%i out of %i levels completed)", ZenStoryManager.BaseWidget.Title.Difficulty.Text:ToString(), StagesCompleted, LevelsToComplete)
-				ZenStoryManager.BaseWidget.Title.Difficulty:SetText(FText(difname))
+				if lastdiftext ~= ZenStoryManager.BaseWidget.Title.Difficulty.Text:ToString() then
+                    ZenStoryManager.BaseWidget.Title.Difficulty:SetText(FText(difname))
+                    lastdiftext = difname
+                end
+                
                 --print(tostring(thing:GetArrayNum()))
                 --for i, elem in pairs(tablething) do
                 AreaList:ForEach(function(i, elem)
@@ -165,7 +170,7 @@ function HookFunctions()
                     FindFirstOf("TPGamePlayManager_C"):CreateGameResult(true)
 
                     -- Just to tell the user why they're geting this screen
-                    ExecuteWithDelay(75, function()
+                    ExecuteWithDelay(100, function()
                         ---@type AActorGameOver_C
                         local gameoveractor = FindFirstOf("ActorGameOver_C")
                         if gameoveractor:IsValid() then
@@ -220,7 +225,7 @@ function HookFunctions()
             local res = {}
             StMan:GetCurrentStageIndex(res)
             CurrentStage = RetrieveReturnValue(res)
-            CurrentDifficulty = StMan.ModeBehavior.Difficulty
+            CurrentDifficulty = GetDifficulty()
             if CurrentDifficulty == 0 then CurrentDifficulty = 1 end
             PrettyPrint("Loading values from new level and difficulty " .. tostring(CurrentStage) .. ":" .. tostring(CurrentDifficulty))
             if IsLevelPlayed(CurrentStage) or LastStageAreaIndex ~= StageIndexToAreaIndex(CurrentStage) then
@@ -379,7 +384,10 @@ end
 -- Used for general testing
 RegisterKeyBind(Key.F7, function()
 	debug_GiveAll()
-    print(tostring(ap:is_data_package_valid()))
+    thing = {}
+    GetPuzzleManager():AddSpecialMino(2, 5, FName("Mino"), thing)
+    print(tostring(RetrieveReturnValue(thing)))
+    --GetPuzzleManager():PluckField(thing)
 end)
 
 
