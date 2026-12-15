@@ -6,7 +6,7 @@ require("utils")
 require("archipelago")
 require("save_helper")
 local modHelper = nil
-local ModVersion = "V0.2.2"
+local ModVersion = "V0.2.2_VRTEST_1"
 
 local ZenStoryByAreas = false
 local firstRun = true
@@ -25,6 +25,8 @@ local GameOveredByBlockage = false
 local PlayedLevels = {}
 local lastdiftext = ""
 
+VRMode = false
+
 
 function HookFunctions()
     -- Tetris Effect uses a single Level for everything called PersistentLevel, loading others as streamed levels so we don't have to worry about hooking multiple times.
@@ -35,7 +37,7 @@ function HookFunctions()
     RegisterHook(
         "/Game/BluePrints/Menu/Oasis/Widget/Menu_OasisSelectPlayModeVScroll_Widget.Menu_OasisSelectPlayModeVScroll_Widget_C:CreateList",
         function(self)
-            OnOasisMenuOpen()
+            PrettyPrint("Oasis menu opened")
             if ap == nil then PrintToAll("Warning! You haven't connected to archipelago yet! All stages are locked by default, so go back to the main menu and connect to a multiworld") end
             
             OnEffectMode = true
@@ -141,6 +143,20 @@ function HookFunctions()
             end)
         end)
 
+    RegisterHook("/Game/BluePrints/Menu/Result/PauseResultManager.PauseResultManager_C:InitializeMenuBG", function (self)
+        if VRMode == true then
+            CurrentScore = GetGameScore() - AccumulatedScore
+            debug_VRShowRankChecks(CurrentScore, CurrentStage, CurrentDifficulty)
+            ShowQueuedMessagePopups()
+        end
+    end)
+
+    RegisterHook("/Game/BluePrints/Menu/MenuTop/MenuTopManager.MenuTopManager_C:EventCreateMenuActor", function (self)
+        if VRMode == true then
+            ShowQueuedMessagePopups()
+        end
+    end)
+
     -- Zen story stage end
     -- This is maybe not the best method to hook to for when the stage ends, but it's the only one I could reliably use and it does the job well
     RegisterHook("/Game/BluePrints/Game/Interlude/TPInterludeBG.TPInterludeBG_C:SetupMesh", function(self)
@@ -151,7 +167,6 @@ function HookFunctions()
         ExecuteInGameThread(function()
             local StageIndex = {}
             local ResIndex
-
             FindFirstOf("TPStageManager_C"):GetCurrentStageIndex(StageIndex)
             for index, value in pairs(StageIndex) do
                 --PrettyPrint(tostring(index) .. " " .. tostring(value))
@@ -161,6 +176,7 @@ function HookFunctions()
             table.insert(PlayedLevels, ResIndex)
             LastStageAreaIndex = StageIndexToAreaIndex(ResIndex)
             APClearStage(ResIndex, false)
+            
             --PrettyPrint(tostring(ResIndex))
             if not APZenIsStageUnlocked(ResIndex + 1) then
                 GameOveredByBlockage = true
@@ -321,12 +337,23 @@ function HookFunctions()
     RegisterHook("/Game/BluePrints/Menu/MenuTop/Actor/Actor_Menu_Top.Actor_Menu_Top_C:InitializedWidget", function(self)
         PrettyPrint("Triggered game start")
         OnEffectMode = false
-
+        VRMode = FindFirstOf("TPGameInstance_C").IsVRMode
         ExecuteInGameThread(function()
             modHelper = FindFirstOf("ModActor_C")
             if modHelper:IsValid() then
                 modHelper:CreateAPMenu(server, port, slot, password)
                 modHelper:SetModVersion(ModVersion)
+            end
+
+            -- This will create a popup on demand when possible
+            --local garbage = {}
+            --FindFirstOf("MenuTopManager_C"):CreateMenuPopup(0, garbage)
+            --local eughg = RetrieveReturnValue(garbage) ---@type AActorPopupSystemMsg_C
+            --eughg:SetMessage(FText("This is a test\nI'm gonna explode\n\nEughg"))
+            
+            if VRMode == true then
+                CreatePopup("VR mode was detected\nMod is automatically conecting to your last conection details\nPress F9 to disconnect\n\nserver: " .. server .. ":" .. port .. "\nslot: " .. slot)
+                connectToAp(server .. ":" .. port, slot, password)
             end
         end)
         --ExecuteWithDelay(5000, function ()        -- To-do: Remove the button from the array UserWidget.ButtonBases
@@ -381,8 +408,22 @@ function HookFunctions()
     password = savedata["password"]
 end
 
+RegisterKeyBind(Key.F6, function ()
+    debug_GiveAll()
+    disconnect()
+end)
+
 -- Used for general testing
 RegisterKeyBind(Key.F7, function()
+
+    --local savedata = ReadAPSave()
+    --server = savedata["server"]
+    --port = savedata["port"]
+    --slot = savedata["slot"]
+    --password = savedata["password"]
+    --CreatePopup("(RELOAD)\nVR mode was detected\nMod is automatically conecting to your last conection details\n\nserver: " .. server .. ":" .. port .. "\nslot: " .. slot)
+    --connectToAp(server .. ":" .. port, slot, password)
+    
     --thing = {}
     --GetPuzzleManager():AddSpecialMino(2, 5, FName("Mino"), thing)
     --print(tostring(RetrieveReturnValue(thing)))
@@ -418,18 +459,6 @@ RegisterKeyBind(Key.F9, function() -- Debug
     Helper_OnDisconnect()
 end)
 
-
-function OnOasisMenuOpen()
-    PrettyPrint("Oasis menu opened")
-end
-
-function MainMenuStart()
-    PrettyPrint("Main menu has been detected")
-end
-
-function OnZenMenuOpen()
-    PrettyPrint("Zen menu has been opened")
-end
 
 function IsLevelPlayed(stage)
     for index, value in ipairs(PlayedLevels) do

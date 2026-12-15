@@ -1,3 +1,5 @@
+Qmess = ""
+
 -- Retrieves the name of a level based on stage index
 ZenLevels = {
     [ 0] = 'The Deep',
@@ -126,6 +128,26 @@ end
 ---@param message string
 function PrettyPrint(message)
     print(message .. "\n")
+end
+
+---Creates a popup with the specified message using the games own popups
+---@param message string
+function CreatePopup(message)
+    local Manager = FindFirstOf("MenuTopManager_C")
+    if Manager == nil or not Manager:IsValid() then
+        Manager = FindFirstOf("PauseResultManager_C")
+        if Manager == nil or not Manager:IsValid() then 
+            PrettyPrint("Can't show popup! Queueing!")
+            QueuePopup(message)
+            return
+
+        end
+    end
+    local garbage = {}
+    Manager:CreateMenuPopup(0, garbage)
+    local eughg = RetrieveReturnValue(garbage) ---@type AActorPopupSystemMsg_C
+    PrettyPrint(message)
+    eughg:SetMessage(FText(message))
 end
 
 -- ======================
@@ -285,6 +307,7 @@ TrapList = {
         TrapActive = false
     end,
     ["Broken Mino Trap"] = function()
+        GetPuzzleManager():HaltPuzzle(0, true)
         ---@type ATPPuzzleManager_C
         local PManager = FindFirstOf("TPPuzzleManager_C")
         if PManager == nil or not PManager:IsValid() then return end
@@ -514,3 +537,63 @@ DisplayTrapNames = {
     ["Ghost Piece Trap"] = "Hide Ghost",
     ["Flip Trap"] = "Flip Board"
 }
+
+---@param Score integer Either score obtained or a ScoreRankType value
+---@param Stage integer Zen stage or GameResultType value
+---@param Difficulty integer What difficulty is the player on. Ignored if trying to check out from Effect mode
+---@param IsEffect? boolean Are we on effect mode?
+function debug_VRShowRankChecks(Score, Stage, Difficulty, IsEffect)
+    if IsEffect == nil or not IsEffect then
+    if Difficulty == 0 then
+        CreatePopup("Refused rank checking due to difficulty being 0. Are you in Effect mode?")
+        return
+    end
+        local CurrentRank = RequestRank(Score, Stage, Difficulty)
+        --PrettyPrint("RequestRank reported " .. tostring(#CurrentRank) .. " obtained ranks")
+        local StageName = ZenLevels[Stage]
+        local mess = "The following locations were sent:\n\n"
+        for _, value in ipairs(CurrentRank) do
+            local item_name = string.format("%s: %s Rank", StageName, value)
+            mess = mess .. item_name .. "\n"
+        end
+        ExecuteWithDelay(200, function ()
+            CreatePopup(mess)
+        end)
+        
+    else
+        local StageName = nil
+        if Stage == 17 then -- Obtain which Playlist mode are we playing, or QuickPlay if we aren't
+            ---@type ATPStageManager_C
+            local StageManager = FindFirstOf("TPStageManager_C")
+            if StageManager ~= nil then
+                local IsQuickPlay = false
+                local res = {}
+                StageManager.ModeBehavior:IsQuickPlay(res)
+                for _, value in pairs(res) do IsQuickPlay = value end
+                
+                if not IsQuickPlay then StageName = EffectLevels[8 + StageManager.ModeBehavior.PlayListKind]
+                else StageName = EffectLevels[7] end
+            end
+        else
+            StageName = EffectLevels[GameResultToModeID[Stage]] -- Get the name if it's some other stage emode
+        end
+        local mess = "The following locations were sent: "
+        for _, value in ipairs(GetObtainedRanks(Score)) do
+            local item_name = string.format("%s: %s Rank", StageName, value)
+            mess = mess .. item_name
+        end
+        CreatePopup(mess)
+    end
+end
+
+function ShowQueuedMessagePopups()
+    if Qmess == "" then return end
+    ExecuteWithDelay(400, function ()
+        CreatePopup(Qmess)
+        Qmess = ""
+    end)
+end
+
+function QueuePopup(message)
+    Qmess = Qmess .. message .. "\n"
+end

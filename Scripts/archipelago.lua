@@ -532,6 +532,7 @@ function disconnect()
     isDeathLink = false
     collectgarbage("collect")
     PrintToAll("Disconnected from archipelago")
+    if VRMode then CreatePopup("Disconnected from archipelago") end
 end
 
 
@@ -643,11 +644,13 @@ function ParseItem(item_name)
         if ZenLevelItems[item_name] ~= nil then
             UnlockedZenLevels[ZenLevelItems[item_name]] = true
             PrettyPrint("[Item Parsing] Received and unlocked level: " .. item_name)
+            --CreatePopup("[Item Parsing] Received and unlocked level: " .. item_name)
             return
         end
         if EffectLevelItems[item_name] ~= nil then
             UnlockedEffectLevels[EffectLevelItems[item_name]] = true
             PrettyPrint("[Item Parsing] Received and unlocked mode: " .. item_name)
+            --CreatePopup("[Item Parsing] Received and unlocked mode: " .. item_name)
             return
         end
         if item_name == "Zone Unlock" and not ZoneUnlocked then
