@@ -341,7 +341,7 @@ function HookFunctions()
         ExecuteInGameThread(function()
             modHelper = FindFirstOf("ModActor_C")
             if modHelper:IsValid() then
-                modHelper:CreateAPMenu(server, port, slot, password)
+                modHelper:CreateAPMenu(server, port, slot, password, message_handling_all)
                 modHelper:SetModVersion(ModVersion)
             end
 
@@ -406,6 +406,7 @@ function HookFunctions()
     port = savedata["port"]
     slot = savedata["slot"]
     password = savedata["password"]
+    message_handling_all = savedata["log_filter"]
 end
 
 RegisterKeyBind(Key.F6, function ()

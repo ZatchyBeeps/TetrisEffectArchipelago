@@ -277,7 +277,8 @@ function Connect(_server, _slot, _password)
 
     ---@param reason string
     function OnSocketError(reason)
-        StylePrintToAll("[Archipelago] An error ocurred connecting socket: " .. tostring(reason), MessageStyle.warning)
+        print(reason)
+        StylePrintToAll("[Archipelago] An error ocurred connecting socket: " .. reason, MessageStyle.warning)
     end
 
     function OnSocketDisconnected()

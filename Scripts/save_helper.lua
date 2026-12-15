@@ -7,6 +7,7 @@ local base_data = {
     ["seed"] = "",
     ["stages_stats"] = {}, -- [0] = {["completed"] = false, ["last_rank"] = 0}
     ["modes_stats"] = {}, -- [0] = {["completed"] = false, ["last_rank"] = 0}
+    ["log_filter"] = true
 }
 local initialized = false
 
@@ -43,6 +44,7 @@ function ReadAPSave()
         end
     end
     ses_data["modes_stats"] = level_stats
+    ses_data["log_filter"] = savefile:read("l") == "true" or true
     session = ses_data
     savefile:close()
     PrettyPrint("[Save Data] Saved data has been read and loaded" )
@@ -62,19 +64,21 @@ function SaveConnectionInfo(server, port, slot, password)
     session["port"] = port
     session["slot"] = slot
     session["password"] = password
+    session["log_filter"] = message_handling_all
     SaveData()
 end
 
 function SaveData()
     PrettyPrint("[Save Data] Attempting to save session data...")
-    local data_string = string.format("%s\n%s\n%s\n%s\n%s\n%s\n%s",
+    local data_string = string.format("%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s",
     session["server"],
     session["port"],
     session["slot"],
     session["password"],
     session["seed"],
     ObtainLevelString(session["stages_stats"]) .. "end_stages",
-    ObtainLevelString(session["modes_stats"]) .. "end_modes"
+    ObtainLevelString(session["modes_stats"]) .. "end_modes",
+    tostring(session["log_filter"])
 )
     savefile = io.open("ue4ss\\ap_savedata.txt", "w")
     savefile:write(data_string)
