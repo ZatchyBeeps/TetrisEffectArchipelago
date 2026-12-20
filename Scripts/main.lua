@@ -6,7 +6,7 @@ require("utils")
 require("archipelago")
 require("save_helper")
 local modHelper = nil
-local ModVersion = "V0.2.2_VRTEST_1"
+local ModVersion = "V0.3.0"
 
 local ZenStoryByAreas = false
 local firstRun = true

@@ -7,7 +7,7 @@ require("area_ranksanity_utils")
 
 local GameName = "Tetris Effect: Connected"
 local APVersion = { 0, 6, 7 }
-local modVersion = { 0, 0, 1 }
+local modVersion = { 0, 3, 0 }
 local items_handling = APCli.Permission.AUTO_ENABLED
 local message_format = APCli.RenderFormat.ANSI
 
@@ -630,12 +630,13 @@ function ParseItem(item_name)
         if ZenStoryByAreas then
             if AreaItems[item_name] ~= nil then
                 InEffect = false
-                if string.find(item_name, "Effect:") ~= nil then InEffect = true end
-                for _, level in ipairs(AreaItems[item_name]) do
-                    if not InEffect then
+                if string.find(item_name, "Effect:") ~= nil then
+                    for _, level in pairs(AreaItems[item_name]) do
+                        UnlockedEffectLevels[level] = true
+                    end
+                else
+                    for _, level in pairs(AreaItems[item_name]) do
                         UnlockedZenLevels[level] = true
-                    else
-                        if not CheckIfModelIsSkipped(item_name) then UnlockedEffectLevels[level] = true end
                     end
                 end
                 PrettyPrint("[Item Parsing] Received and unlocked levels of area: " .. item_name)
