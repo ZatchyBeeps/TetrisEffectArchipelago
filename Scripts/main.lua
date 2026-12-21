@@ -70,7 +70,6 @@ function HookFunctions()
         function(self)
             PrettyPrint("Zen menu has been opened")
             if ap == nil then PrintToAll("Warning! You haven't connected to archipelago yet! All stages are locked by default, so go back to the main menu and connect to a multiworld") end
-            CurrentStage = -1
             -- Unlike Oasis, we don't wanna be too fast as the game will be activating the stage actors after selecting a difficulty
             -- 50ms seems to be the sweet spot
             ExecuteWithDelay(50, function()
@@ -98,49 +97,24 @@ function HookFunctions()
                 --print(tostring(thing:GetArrayNum()))
                 --for i, elem in pairs(tablething) do
                 AreaList:ForEach(function(i, elem)
-                    if ZenStoryByAreas then
-                        -- Zen unlocked by areas
-                        -- This whole thing is untested and I'm pretty sure it doesn't even work. Will work on it later
-                        if not APZenIsAreaUnlocked(i) then
-                            PrettyPrint("Locking area " .. tostring(i))
-                            elem:set(nil)
-                        else
-                            if i == 2 then
-                                LastLevelUnlocked = 4
-                            elseif i == 3 then
-                                LastLevelUnlocked = 8
-                            elseif i == 4 then
-                                LastLevelUnlocked = 12
-                            elseif i == 5 then
-                                LastLevelUnlocked = 17
-                            elseif i == 6 then
-                                LastLevelUnlocked = 22
-                            elseif i == 7 then
-                                LastLevelUnlocked = 27
-                            end
-                        end
-                    else
                         -- Zen unlocked by individual stages
                         AreaList[i].Stages_7_2120313848EA05A0C5D8708544FFADBA:ForEach(function(index, actor)
-                            --print(tostring(stageLevels))
                             if not APZenIsStageUnlocked(stageLevels) then
                                 actor:get():SetActive(false, 1)
                                 actor:get().bActorEnableCollision = false
-                            else
-                                LastLevelUnlocked = stageLevels
                             end
                             stageLevels = stageLevels + 1
                         end)
-                    end
                 end)
                 -- Somewhat prevents weird behaviours with the cursor thing being off screen breaking the stage selection until you'd went back to the difficulty select
                 ExecuteWithDelay(100, function()
-                    ZenStoryManager:SetCursorCurrentPosition(LastLevelUnlocked)
-                    ZenStoryManager.FreeCursorStageIndex = LastLevelUnlocked
-                    ZenStoryManager:ResetAreaPosition(StageIndexToAreaIndex(LastLevelUnlocked) or 4)
-                    ZenStoryManager:UpdateStagePosition(LastLevelUnlocked, false, true, true, true)
+                    ZenStoryManager:SetCursorCurrentPosition(LastPlayedStage)
+                    ZenStoryManager.FreeCursorStageIndex = LastPlayedStage
+                    ZenStoryManager:ResetAreaPosition(StageIndexToAreaIndex(LastPlayedStage) or 4)
+                    ZenStoryManager:UpdateStagePosition(LastPlayedStage, false, true, true, true)
                 end)
             end)
+            CurrentStage = -1
         end)
 
     RegisterHook("/Game/BluePrints/Menu/Result/PauseResultManager.PauseResultManager_C:InitializeMenuBG", function (self)
@@ -200,7 +174,9 @@ function HookFunctions()
                 
                 -- Reset the current score counter and set that we are on a diffent stage    
                 CurrentScore = 0
+                LastPlayedStage = CurrentStage
                 CurrentStage = ResIndex + 1
+                
                 if StageIndexToAreaIndex(CurrentStage) ~= StageIndexToAreaIndex(CurrentStage - 1) then
                     AccumulatedScore = 0
                     PrettyPrint("Next stage does not belong to the next area. Accumulated Score reset")
@@ -241,6 +217,7 @@ function HookFunctions()
             local res = {}
             StMan:GetCurrentStageIndex(res)
             CurrentStage = RetrieveReturnValue(res)
+            LastPlayedStage = CurrentStage
             CurrentDifficulty = GetDifficulty()
             if CurrentDifficulty == 0 then CurrentDifficulty = 1 end
             PrettyPrint("Loading values from new level and difficulty " .. tostring(CurrentStage) .. ":" .. tostring(CurrentDifficulty))
