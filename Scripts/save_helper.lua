@@ -49,7 +49,7 @@ function ReadAPSave()
         end
     end
     ses_data["modes_stats"] = level_stats
-    ses_data["log_filter"] = savefile:read("l") == "true" or true
+    ses_data["log_filter"] = savefile:read("l") == "true"
     session = ses_data
     savefile:close()
     PrettyPrint("[Save Data] Saved data has been read and loaded" )
