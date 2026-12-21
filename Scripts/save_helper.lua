@@ -15,7 +15,12 @@ local initialized = false
 ---@return {[string]: any}
 function ReadAPSave()
     savefile = io.open("ue4ss\\ap_savedata.txt", "r")
-    if not savefile then session = base_data PrettyPrint("[Save Data] Archipelago save data not found. Starting new file.") return base_data end
+    if not savefile then 
+        session = base_data 
+        PrettyPrint("[Save Data] Archipelago save data not found. Starting new file.") 
+        SaveData()
+        return base_data
+    end
     local ses_data = base_data
     ses_data["server"] = savefile:read("l")
     ses_data["port"] = savefile:read("l")
