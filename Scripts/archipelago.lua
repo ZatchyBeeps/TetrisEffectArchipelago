@@ -7,7 +7,7 @@ require("area_ranksanity_utils")
 
 local GameName = "Tetris Effect: Connected"
 local APVersion = { 0, 6, 7 }
-local modVersion = { 0, 3, 0 }
+local modVersion = { ["mayor"] = 0, ["minor"] = 3, ["build"] = 0 }
 local items_handling = APCli.Permission.AUTO_ENABLED
 local message_format = APCli.RenderFormat.ANSI
 
@@ -209,7 +209,6 @@ function APDoTrickChecks(LinesCleared, TSpinType, ComboAmount, WasB2B, WasAllCle
     if ComboAmount == 4 then SendNext(ap:get_location_id("Made a 4 line combo 1 times")) end
     if WasB2B then BackToBackNum = BackToBackNum + 1 end
     if WasAllClear then SendNext(ap:get_location_id("Made 1 all clear")) end
-    --if WasB2B and ComboAmount ~= 0 then BackToBackRen = BackToBackRen + 1 else BackToBackRen = 0 end
     if TSpinType == 2 and LinesCleared == 3 then SendNext(ap:get_location_id("Made 1 T-spin triple")) end
     if TetrisNum >= 6 then
         SendNext(ap:get_location_id("Made 6 Tetris line clears"))
@@ -223,10 +222,6 @@ function APDoTrickChecks(LinesCleared, TSpinType, ComboAmount, WasB2B, WasAllCle
         SendNext(ap:get_location_id("Made 3 back-to-backs"))
         BackToBackNum = 0
     end
-    --if BackToBackRen >= 4 then
-    --    SendNext(ap:get_location_id("Made a 4-combo back-to-back 1 times"))
-    --    BackToBackRen = 0
-    --end
 end
 
 
@@ -307,8 +302,7 @@ function Connect(_server, _slot, _password)
         --    CheckLocation(id)
         --end
 
-
-        PrettyPrint("[Archipelago] [Room Info] Enabling DeathLink")
+        PrettyPrint("[Archipelago] [Room Info] Checking for DeathLink")
         if GameOptions.death_link ~= 3 then
             isDeathLink = true
             DeathLinkType = GameOptions.death_link
@@ -317,6 +311,16 @@ function Connect(_server, _slot, _password)
         end
 
         PrettyPrint("[Archipelago] [Room Info] Getting slot info")
+        if (GameOptions.min_version == nil) then
+            StylePrintToAll("No minimum version reported in the slot data. This is the case if the multiworld was generated with an older apworld below version 0.3.0. Certain things may not work correctly.", MessageStyle.warning)
+        elseif (GameOptions.min_version["mayor"] > modVersion["mayor"]) or (GameOptions.min_version["minor"] > modVersion["minor"]) or (GameOptions.min_version["build"] > modVersion["build"]) then
+            StylePrintToAll("Error: your mod version is older than the minimum required version reported by the multiworld. Please update your client mod. (Required version: v" .. GameOptions.min_version["mayor"] .. "." .. GameOptions.min_version["minor"] .. "." .. GameOptions.min_version["build"] .. ")", MessageStyle.error)
+            disconnect()
+            Helper_OnDisconnect()
+            return
+        end
+        if (GameOptions.min_version ~= nil) then PrettyPrint("Received min version v" .. GameOptions.min_version["mayor"] .. "." .. GameOptions.min_version["minor"] .. "." .. GameOptions.min_version["build"]) end
+        PrettyPrint("Current client mod is v" .. modVersion["mayor"] .. "." .. modVersion["minor"] .. "." .. modVersion["build"])
         ZenStoryByAreas = GameOptions.unlock_method
         EffectModeEnabled = GameOptions.include_effect
         ExcludedModes = GameOptions.excluded_modes
