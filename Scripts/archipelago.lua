@@ -326,7 +326,7 @@ function Connect(_server, _slot, _password)
         ExcludedModes = GameOptions.excluded_modes
         RanksanityEnabled = GameOptions.enable_ranksanity
         ZoneUnlocked = GameOptions.start_with_zone == 1
-        LevelsToComplete = GameOptions.stages_required
+        LevelsToComplete = GameOptions.stage_clears_required_to_goal
         GroupedZoneLocations = GameOptions.zone_locations_behaviour == 1
         AllowTricksOnEffectType = GameOptions.allow_tricks_on_effect
 

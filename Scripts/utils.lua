@@ -216,7 +216,7 @@ function JsonPrint(data)
             local player_n = ap:get_player_alias(tonumber(StringPart))
             ResPlainMessage = ResPlainMessage .. player_n
             StringPart = "<player>" .. player_n .. "</>"
-            WasPlayerMentioned = player_n == ap:get_slot()
+            if not WasPlayerMentioned then WasPlayerMentioned = player_n == ap:get_slot() end
         else
             ResPlainMessage = ResPlainMessage .. StringPart
         end
