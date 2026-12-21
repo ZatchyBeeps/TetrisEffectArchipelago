@@ -117,19 +117,19 @@ function HookFunctions()
             CurrentStage = -1
         end)
 
-    RegisterHook("/Game/BluePrints/Menu/Result/PauseResultManager.PauseResultManager_C:InitializeMenuBG", function (self)
-        if VRMode == true then
-            CurrentScore = GetGameScore() - AccumulatedScore
-            debug_VRShowRankChecks(CurrentScore, CurrentStage, CurrentDifficulty)
-            ShowQueuedMessagePopups()
-        end
-    end)
+    --RegisterHook("/Game/BluePrints/Menu/Result/PauseResultManager.PauseResultManager_C:InitializeMenuBG", function (self)
+    --    if VRMode == true then
+    --        CurrentScore = GetGameScore() - AccumulatedScore
+    --        debug_VRShowRankChecks(CurrentScore, CurrentStage, CurrentDifficulty)
+    --        ShowQueuedMessagePopups()
+    --    end
+    --end)
 
-    RegisterHook("/Game/BluePrints/Menu/MenuTop/MenuTopManager.MenuTopManager_C:EventCreateMenuActor", function (self)
-        if VRMode == true then
-            ShowQueuedMessagePopups()
-        end
-    end)
+    --RegisterHook("/Game/BluePrints/Menu/MenuTop/MenuTopManager.MenuTopManager_C:EventCreateMenuActor", function (self)
+    --    if VRMode == true then
+    --        ShowQueuedMessagePopups()
+    --    end
+    --end)
 
     -- Zen story stage end
     -- This is maybe not the best method to hook to for when the stage ends, but it's the only one I could reliably use and it does the job well
